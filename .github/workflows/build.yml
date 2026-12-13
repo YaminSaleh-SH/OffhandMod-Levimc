@@ -1,0 +1,37 @@
+name: Build OffhandMod
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get LeviLaunchroid SDK
+        run: git clone --depth 1 https://github.com/LiteLDev/LeviLaunchroid.git levilaunchroid
+
+      - name: Show SDK headers
+        run: find levilaunchroid -name "*.h" -o -name "*.hpp" | head -80
+
+      - name: Build
+        run: |
+          cmake -S . -B build \
+            -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake \
+            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 \
+            -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j
+
+      - name: Package
+        run: |
+          mkdir -p out/OffhandMod/assets
+          cp build/libOffhandMod.so out/OffhandMod/
+          cp manifest.json out/OffhandMod/
+          cp assets/*.svg out/OffhandMod/assets/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OffhandMod
+          path: out/OffhandMod
