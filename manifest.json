@@ -1,0 +1,8 @@
+{
+  "name": "OffhandMod",
+  "author": "MCYAMINMODS",
+  "description": "OffhandMod By MCYAMINMODS",
+  "version": "1.0.0",
+  "type": "preload-native",
+  "entry": "libOffhandMod.so"
+}
